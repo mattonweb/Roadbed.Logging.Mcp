@@ -8,9 +8,15 @@ using Roadbed.Logging.Mcp.Data;
 using Roadbed.Logging.Mcp.Lib;
 using Roadbed.Logging.Mcp.Models;
 
+/// <summary>
+/// Tests for <see cref="KeysetCursor"/>, the opaque paging token.
+/// </summary>
 [TestClass]
 public sealed class KeysetCursorTests
 {
+    /// <summary>
+    /// A token encoded from a timestamp and an id decodes back to both.
+    /// </summary>
     [TestMethod]
     public void RoundTrips_TimestampAndId()
     {
@@ -24,6 +30,10 @@ public sealed class KeysetCursorTests
         Assert.AreEqual("019f067a-d176-77d4-8b82-641bee246b19", decodedId);
     }
 
+    /// <summary>
+    /// Empty, malformed and null tokens do not decode.
+    /// </summary>
+    /// <param name="token">The token under test.</param>
     [TestMethod]
     [DataRow("")]
     [DataRow("not-base64-!!")]
@@ -34,9 +44,17 @@ public sealed class KeysetCursorTests
     }
 }
 
+/// <summary>
+/// Tests for <see cref="LogLevels"/>, the mapping between level names and numbers.
+/// </summary>
 [TestClass]
 public sealed class LogLevelsTests
 {
+    /// <summary>
+    /// Level names resolve to their numbers whatever their casing.
+    /// </summary>
+    /// <param name="name">The level name under test.</param>
+    /// <param name="expected">The number it should resolve to.</param>
     [TestMethod]
     [DataRow("Trace", 0)]
     [DataRow("information", 2)]
@@ -48,12 +66,18 @@ public sealed class LogLevelsTests
         Assert.AreEqual(expected, value);
     }
 
+    /// <summary>
+    /// A name that is not a level does not resolve.
+    /// </summary>
     [TestMethod]
     public void TryGetValue_RejectsUnknown()
     {
         Assert.IsFalse(LogLevels.TryGetValue("Verbose", out _));
     }
 
+    /// <summary>
+    /// Numbers map to level names, and an unknown number maps to "Unknown".
+    /// </summary>
     [TestMethod]
     public void ToName_MapsNumbers()
     {
@@ -62,9 +86,15 @@ public sealed class LogLevelsTests
     }
 }
 
+/// <summary>
+/// Tests for <see cref="Uuid7Timestamp"/>, which reads the timestamp embedded in a UUIDv7.
+/// </summary>
 [TestClass]
 public sealed class Uuid7TimestampTests
 {
+    /// <summary>
+    /// The embedded timestamp decodes to the millisecond.
+    /// </summary>
     [TestMethod]
     public void Decodes_EmbeddedTimestampToMillisecond()
     {
@@ -75,6 +105,9 @@ public sealed class Uuid7TimestampTests
         Assert.AreEqual(DateTimeOffset.FromUnixTimeMilliseconds(1782520140150).UtcDateTime, actual);
     }
 
+    /// <summary>
+    /// A later UUIDv7 decodes to a later timestamp.
+    /// </summary>
     [TestMethod]
     public void Decodes_OrdersByTimestamp()
     {
@@ -86,6 +119,9 @@ public sealed class Uuid7TimestampTests
         Assert.IsTrue(later > earlier);
     }
 
+    /// <summary>
+    /// A UUID of any other version yields no timestamp.
+    /// </summary>
     [TestMethod]
     public void Returns_NullForNonVersion7()
     {
@@ -94,6 +130,10 @@ public sealed class Uuid7TimestampTests
         Assert.IsNull(Uuid7Timestamp.TryGetTimestampUtc(Guid.NewGuid().ToString()));
     }
 
+    /// <summary>
+    /// Input that is not a UUID yields no timestamp.
+    /// </summary>
+    /// <param name="value">The value under test.</param>
     [TestMethod]
     [DataRow("not-a-guid")]
     [DataRow("01KVPJQBWF37G6Y1F1CA5AW8PZ")] // a legacy ULID no longer parses as a UUID
@@ -105,9 +145,15 @@ public sealed class Uuid7TimestampTests
     }
 }
 
+/// <summary>
+/// Tests for <see cref="McpConfig"/> validation and default-source resolution.
+/// </summary>
 [TestClass]
 public sealed class McpConfigTests
 {
+    /// <summary>
+    /// A configuration with no sources is invalid.
+    /// </summary>
     [TestMethod]
     public void Validate_Throws_WhenNoSources()
     {
@@ -116,6 +162,9 @@ public sealed class McpConfigTests
         Assert.Throws<InvalidOperationException>(() => config.Validate());
     }
 
+    /// <summary>
+    /// A configuration with more than one default source is invalid.
+    /// </summary>
     [TestMethod]
     public void Validate_Throws_WhenMultipleDefaults()
     {
@@ -126,6 +175,9 @@ public sealed class McpConfigTests
         Assert.Throws<InvalidOperationException>(() => config.Validate());
     }
 
+    /// <summary>
+    /// A single source is the default even when it is not marked as one.
+    /// </summary>
     [TestMethod]
     public void ResolveDefault_UsesSingleSource()
     {
@@ -138,9 +190,15 @@ public sealed class McpConfigTests
     }
 }
 
+/// <summary>
+/// Tests for <see cref="ConfigLoader"/>.
+/// </summary>
 [TestClass]
 public sealed class ConfigLoaderTests
 {
+    /// <summary>
+    /// The configuration file is the dotfile in the user's home folder.
+    /// </summary>
     [TestMethod]
     public void ResolvePath_IsHomeDotfile()
     {
@@ -152,9 +210,15 @@ public sealed class ConfigLoaderTests
     }
 }
 
+/// <summary>
+/// Tests for <see cref="LoggingRepository.SuccessRate"/>.
+/// </summary>
 [TestClass]
 public sealed class SuccessRateTests
 {
+    /// <summary>
+    /// The rate counts succeeded over succeeded, failed and canceled, and nothing else.
+    /// </summary>
     [TestMethod]
     public void ExcludesSkipped_RateOverFailureClassesOnly()
     {
@@ -163,6 +227,9 @@ public sealed class SuccessRateTests
         Assert.AreEqual(0.8, LoggingRepository.SuccessRate(succeeded: 4, failed: 1, canceled: 0));
     }
 
+    /// <summary>
+    /// With no completed runs there is no rate.
+    /// </summary>
     [TestMethod]
     public void NoCompleted_ReturnsNull()
     {
@@ -170,6 +237,9 @@ public sealed class SuccessRateTests
         Assert.IsNull(LoggingRepository.SuccessRate(succeeded: 0, failed: 0, canceled: 0));
     }
 
+    /// <summary>
+    /// When every completed run failed the rate is zero.
+    /// </summary>
     [TestMethod]
     public void AllFailed_ReturnsZero()
     {
@@ -177,9 +247,15 @@ public sealed class SuccessRateTests
     }
 }
 
+/// <summary>
+/// Tests for <see cref="LoggingRepository.ComputeStats"/>.
+/// </summary>
 [TestClass]
 public sealed class ComputeStatsTests
 {
+    /// <summary>
+    /// Skipped runs are counted on their own and left out of the success rate.
+    /// </summary>
     [TestMethod]
     public void SkippedNotCountedInSuccessRate_ButSurfacedSeparately()
     {
@@ -196,10 +272,14 @@ public sealed class ComputeStatsTests
 
         Assert.AreEqual(5, stats.Count);
         Assert.AreEqual(2, stats.Skipped);
+
         // 2 succeeded / (2 succeeded + 1 failed) = 0.6667; skipped neither helps nor hurts.
         Assert.AreEqual(0.6667, stats.SuccessRate);
     }
 
+    /// <summary>
+    /// When every run was skipped there is no success rate.
+    /// </summary>
     [TestMethod]
     public void AllSkipped_SuccessRateNull()
     {
@@ -217,9 +297,15 @@ public sealed class ComputeStatsTests
     }
 }
 
+/// <summary>
+/// Tests that the skipped count appears in the JSON the tools return.
+/// </summary>
 [TestClass]
 public sealed class SkippedJsonShapeTests
 {
+    /// <summary>
+    /// A fleet overview row serializes its skipped count under the "skipped" key.
+    /// </summary>
     [TestMethod]
     public void FleetOverviewRow_SerializesSkippedKey()
     {
@@ -230,6 +316,9 @@ public sealed class SkippedJsonShapeTests
         Assert.AreEqual(1, doc.RootElement.GetProperty("skipped").GetInt64());
     }
 
+    /// <summary>
+    /// History statistics serialize their skipped count under the "skipped" key.
+    /// </summary>
     [TestMethod]
     public void HistoryStats_SerializesSkippedKey()
     {
@@ -241,9 +330,15 @@ public sealed class SkippedJsonShapeTests
     }
 }
 
+/// <summary>
+/// Tests for <see cref="IdColumn"/>, which renders id columns as strings.
+/// </summary>
 [TestClass]
 public sealed class IdColumnTests
 {
+    /// <summary>
+    /// A GUID renders in the canonical lowercase form.
+    /// </summary>
     [TestMethod]
     public void Guid_RendersCanonicalLowercase()
     {
@@ -254,6 +349,9 @@ public sealed class IdColumnTests
         Assert.AreEqual("019f067a-d176-77d4-8b82-641bee246b19", IdColumn.ToCanonicalString(guid));
     }
 
+    /// <summary>
+    /// A legacy ULID string passes through unchanged.
+    /// </summary>
     [TestMethod]
     public void UlidString_PassesThrough()
     {
@@ -264,6 +362,9 @@ public sealed class IdColumnTests
         Assert.AreEqual(ulid, IdColumn.ToCanonicalString(ulid));
     }
 
+    /// <summary>
+    /// Null, database null and the empty string render as null.
+    /// </summary>
     [TestMethod]
     public void NullDbNullAndEmpty_ReturnNull()
     {
@@ -272,6 +373,9 @@ public sealed class IdColumnTests
         Assert.IsNull(IdColumn.ToCanonicalString(string.Empty));
     }
 
+    /// <summary>
+    /// The or-empty form renders null as the empty string and otherwise matches the canonical form.
+    /// </summary>
     [TestMethod]
     public void OrEmpty_CoalescesNullToEmpty()
     {
