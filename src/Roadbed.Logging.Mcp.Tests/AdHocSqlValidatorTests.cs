@@ -3,9 +3,16 @@ namespace Roadbed.Logging.Mcp.Tests;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Roadbed.Logging.Mcp.Tools;
 
+/// <summary>
+/// Tests for <see cref="AdHocSqlValidator"/>, the guard in front of the ad-hoc query tool.
+/// </summary>
 [TestClass]
 public sealed class AdHocSqlValidatorTests
 {
+    /// <summary>
+    /// Read-only queries pass and are wrapped with a row limit one above the cap.
+    /// </summary>
+    /// <param name="sql">The query under test.</param>
     [TestMethod]
     [DataRow("SELECT 1")]
     [DataRow("select a.id from activity a where a.application = 'x'")]
@@ -19,6 +26,10 @@ public sealed class AdHocSqlValidatorTests
         StringAssert.Contains(wrapped, "LIMIT 201");
     }
 
+    /// <summary>
+    /// Writes, multiple statements, comments, file output, procedure calls and empty input are refused with a reason.
+    /// </summary>
+    /// <param name="sql">The query under test.</param>
     [TestMethod]
     [DataRow("DROP TABLE activity")]
     [DataRow("INSERT INTO activity (id) VALUES ('x')")]
@@ -39,6 +50,9 @@ public sealed class AdHocSqlValidatorTests
         Assert.IsFalse(string.IsNullOrWhiteSpace(error));
     }
 
+    /// <summary>
+    /// A single trailing semicolon is accepted and stripped before the query is wrapped.
+    /// </summary>
     [TestMethod]
     public void Strips_TrailingSemicolon()
     {
