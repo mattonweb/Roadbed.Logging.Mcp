@@ -21,7 +21,7 @@
        are exercised. -->
   <ItemGroup>
     <Reference Include="Roadbed.Common">
-      <HintPath>..\Roadbed.Common.dll</HintPath>
+      <HintPath>..\libraries\Roadbed.Common.dll</HintPath>
     </Reference>
   </ItemGroup>
 

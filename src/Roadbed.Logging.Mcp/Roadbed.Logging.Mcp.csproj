@@ -46,16 +46,16 @@
   <!-- Vendored Roadbed framework assemblies (mirrors how Pebble.* consumes them). -->
   <ItemGroup>
     <Reference Include="Roadbed.Common">
-      <HintPath>..\Roadbed.Common.dll</HintPath>
+      <HintPath>..\libraries\Roadbed.Common.dll</HintPath>
     </Reference>
     <Reference Include="Roadbed.Data">
-      <HintPath>..\Roadbed.Data.dll</HintPath>
+      <HintPath>..\libraries\Roadbed.Data.dll</HintPath>
     </Reference>
     <Reference Include="Roadbed.Data.Dapper">
-      <HintPath>..\Roadbed.Data.Dapper.dll</HintPath>
+      <HintPath>..\libraries\Roadbed.Data.Dapper.dll</HintPath>
     </Reference>
     <Reference Include="Roadbed.Data.MySql">
-      <HintPath>..\Roadbed.Data.MySql.dll</HintPath>
+      <HintPath>..\libraries\Roadbed.Data.MySql.dll</HintPath>
     </Reference>
   </ItemGroup>
 
